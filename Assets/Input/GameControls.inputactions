@@ -53,7 +53,7 @@
                 {
                     "name": "down",
                     "id": "be5ecd17-4491-4271-bc60-e1b5bb917892",
-                    "path": "<AndroidJoystick>/stick/down",
+                    "path": "<Keyboard>/s",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -64,7 +64,7 @@
                 {
                     "name": "left",
                     "id": "b99901b0-7ed7-4ea3-b47a-cc9eb821e26a",
-                    "path": "<SwitchProGamepadiOS>/buttonEast",
+                    "path": "<Keyboard>/a",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
