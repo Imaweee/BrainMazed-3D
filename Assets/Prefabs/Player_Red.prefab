@@ -13,6 +13,8 @@ GameObject:
   - component: {fileID: 4322736055428891794}
   - component: {fileID: 2598208438912092934}
   - component: {fileID: 5002676408626830482}
+  - component: {fileID: 8271260912637414714}
+  - component: {fileID: 6408524303325469950}
   m_Layer: 7
   m_Name: Player_Red
   m_TagString: Untagged
@@ -127,6 +129,43 @@ MonoBehaviour:
   remainingMoves: 0
   tilesMoved: 0
   isMoving: 0
+--- !u!114 &8271260912637414714
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 96916167653045584}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb176aeaf53e89644a61ed9bf8cac865, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerData
+  playerName: Player 1
+  score: 0
+  currentStreak: 0
+  highestStreak: 0
+  totalCorrect: 0
+  totalWrong: 0
+  totalFalls: 0
+--- !u!114 &6408524303325469950
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 96916167653045584}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2314f24a15eed884197486dfa5c98ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerFallHandler
+  playerData: {fileID: 8271260912637414714}
+  tileTracker: {fileID: 5002676408626830482}
+  movement: {fileID: 2598208438912092934}
+  respawnDelay: 0.6
+  respawnHeightOffset: 0.05
+  isRespawning: 0
 --- !u!1 &418409506020890009
 GameObject:
   m_ObjectHideFlags: 0
