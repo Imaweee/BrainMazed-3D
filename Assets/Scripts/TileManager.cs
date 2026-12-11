@@ -20,15 +20,17 @@ public class TileManager : MonoBehaviour
 
     private void Awake()
     {
-        StartTile = tiles.Find(t => t.Type == TileType.Start);
-        FinishTile = tiles.Find(t => t.Type == TileType.Finish);
+        tiles.RemoveAll(t => t == null);
+
+        StartTile = tiles.Find(t => t != null && t.Type == TileType.Start);
+        FinishTile = tiles.Find(t => t != null && t.Type == TileType.Finish);
 
         if (StartTile == null)
             Debug.LogWarning("TileManager: no tile is set to Start.");
         if (FinishTile == null)
             Debug.LogWarning("TileManager: no tile is set to Finish.");
 
-        bool anyLinked = tiles.Exists(t => t.Neighbors.Count > 0);
+        bool anyLinked = tiles.Exists(t => t != null && t.Neighbors.Count > 0);
         if (!anyLinked && tiles.Count > 0)
         {
             Debug.LogWarning("TileManager: no saved tile links. Linking for this " +
@@ -57,6 +59,7 @@ public class TileManager : MonoBehaviour
 #endif
         tiles.Clear();
         tiles.AddRange(tilesRoot.GetComponentsInChildren<Tile>(true));
+        tiles.RemoveAll(t => t == null);
         tiles.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
 #if UNITY_EDITOR
         EditorUtility.SetDirty(this);
@@ -67,6 +70,8 @@ public class TileManager : MonoBehaviour
     [ContextMenu("Auto Link Neighbors")]
     private void AutoLinkNeighbors()
     {
+        tiles.RemoveAll(t => t == null);
+
         if (tiles.Count == 0)
         {
             Debug.LogError("TileManager: run 'Collect Tiles' first.");
@@ -90,6 +95,8 @@ public class TileManager : MonoBehaviour
 
     private void LinkNeighbors()
     {
+        tiles.RemoveAll(t => t == null);
+
         for (int i = 0; i < tiles.Count; i++)
         {
             List<Tile> found = new List<Tile>();
@@ -106,6 +113,8 @@ public class TileManager : MonoBehaviour
 
     private bool AreAdjacent(Tile a, Tile b)
     {
+        if (a == null || b == null) return false;
+
         Vector3 pa = a.StandPoint;
         Vector3 pb = b.StandPoint;
 
