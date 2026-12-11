@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class PlayerFallHandler : MonoBehaviour
 {
-    [Header("References")]
+    [Header("References (filled automatically if left empty)")]
     [SerializeField] private PlayerData playerData;
     [SerializeField] private PlayerTileTracker tileTracker;
     [SerializeField] private PlayerMovement movement;
@@ -11,6 +11,9 @@ public class PlayerFallHandler : MonoBehaviour
     [Header("Respawn")]
     [SerializeField] private float respawnDelay = 0.6f;
     [SerializeField] private float respawnHeightOffset = 0.05f;
+
+    [Header("Backup detection")]
+    [SerializeField] private float fallYLimit = -6f;
 
     [Header("State (read-only at runtime)")]
     [SerializeField] private bool isRespawning;
@@ -20,10 +23,36 @@ public class PlayerFallHandler : MonoBehaviour
     public event System.Action OnFell;
     public event System.Action OnRespawned;
 
+    private void Awake()
+    {
+        if (playerData == null) playerData = GetComponent<PlayerData>();
+        if (tileTracker == null) tileTracker = GetComponent<PlayerTileTracker>();
+        if (movement == null) movement = GetComponent<PlayerMovement>();
+
+        if (playerData == null || tileTracker == null || movement == null)
+        {
+            Debug.LogError("PlayerFallHandler: Player Data, Player Tile Tracker and " +
+                "Player Movement must all be on the same object as this script.", this);
+        }
+    }
+
+    private void Update()
+    {
+        // Backup: if the player passes the fall zone, still count the fall.
+        if (!isRespawning && transform.position.y < fallYLimit)
+        {
+            Debug.LogWarning("PlayerFallHandler: backup fall detection was used. " +
+                "Check the FallZone.", this);
+            HandleFall();
+        }
+    }
+
     public void HandleFall()
     {
         // Ignore repeat triggers while a fall is already being handled.
         if (isRespawning) return;
+        if (playerData == null || tileTracker == null || movement == null) return;
+
         StartCoroutine(FallRoutine());
     }
 

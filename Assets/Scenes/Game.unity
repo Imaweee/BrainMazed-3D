@@ -3070,6 +3070,7 @@ Transform:
   - {fileID: 801489636}
   - {fileID: 1526734764}
   - {fileID: 1061599544}
+  - {fileID: 1826466375}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1061599543
@@ -3740,6 +3741,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1253588382}
   - component: {fileID: 1253588383}
+  - component: {fileID: 1253588384}
   m_Layer: 0
   m_Name: FallZone
   m_TagString: Untagged
@@ -3783,6 +3785,18 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 60, y: 1, z: 60}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &1253588384
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1253588381}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e9c344296defbe44b9d610dbfdf4253, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FallZone
 --- !u!1 &1269376451
 GameObject:
   m_ObjectHideFlags: 0
@@ -4388,7 +4402,7 @@ MonoBehaviour:
   tilesRoot: {fileID: 1675104873}
   tiles:
   - {fileID: 8802931578877326726}
-  - {fileID: 8802931578877326722}
+  - {fileID: 0}
   - {fileID: 6823579361193731625}
   - {fileID: 1139006164266990212}
   - {fileID: 9161159112748288951}
@@ -4774,6 +4788,54 @@ Transform:
   - {fileID: 1164172192}
   m_Father: {fileID: 1897499818}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1826466374
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1826466375}
+  - component: {fileID: 1826466376}
+  m_Layer: 0
+  m_Name: BoardDoctor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1826466375
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1826466374}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 959626464}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1826466376
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1826466374}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 236ba4d233588ba459f209511422b711, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BoardDoctor
+  tilesRoot: {fileID: 0}
+  maxHeightStep: 0.15
+  sampleOffset: 0.2
+  maxLinkDistance: 2.5
 --- !u!1 &1838387394
 GameObject:
   m_ObjectHideFlags: 0
@@ -6919,7 +6981,7 @@ PrefabInstance:
     - target: {fileID: -2071634306251488904, guid: 2999f2cb828f8da42aa450c896255feb, type: 3}
       propertyPath: 'neighbors.Array.data[1]'
       value: 
-      objectReference: {fileID: 8802931578877326722}
+      objectReference: {fileID: 0}
     - target: {fileID: -2071634306251488904, guid: 2999f2cb828f8da42aa450c896255feb, type: 3}
       propertyPath: 'neighbors.Array.data[2]'
       value: 
@@ -7002,13 +7064,17 @@ PrefabInstance:
     m_TransformParent: {fileID: 1675104873}
     m_Modifications:
     - target: {fileID: 502871348490713335, guid: e6975ce258a7b2140a06b33aeb8f1f85, type: 3}
+      propertyPath: tileType
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 502871348490713335, guid: e6975ce258a7b2140a06b33aeb8f1f85, type: 3}
       propertyPath: neighbors.Array.size
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 502871348490713335, guid: e6975ce258a7b2140a06b33aeb8f1f85, type: 3}
       propertyPath: 'neighbors.Array.data[0]'
       value: 
-      objectReference: {fileID: 8802931578877326722}
+      objectReference: {fileID: 0}
     - target: {fileID: 502871348490713335, guid: e6975ce258a7b2140a06b33aeb8f1f85, type: 3}
       propertyPath: 'neighbors.Array.data[1]'
       value: 
@@ -7073,7 +7139,8 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 6
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 5319126200357407752, guid: e6975ce258a7b2140a06b33aeb8f1f85, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
@@ -7083,17 +7150,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5327083994245240611, guid: e6975ce258a7b2140a06b33aeb8f1f85, type: 3}
   m_PrefabInstance: {fileID: 8802931578877326720}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &8802931578877326722 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5319126200357407752, guid: e6975ce258a7b2140a06b33aeb8f1f85, type: 3}
-  m_PrefabInstance: {fileID: 8802931578877326720}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bde695f2775ea5f43bddb12f36445460, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Tile
 --- !u!114 &8802931578877326726 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 502871348490713335, guid: e6975ce258a7b2140a06b33aeb8f1f85, type: 3}

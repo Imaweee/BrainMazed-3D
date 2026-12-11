@@ -3,19 +3,32 @@ using UnityEngine;
 [RequireComponent(typeof(BoxCollider))]
 public class FallZone : MonoBehaviour
 {
-    // Runs when the component is first added: make the collider a trigger.
     private void Reset()
     {
         GetComponent<BoxCollider>().isTrigger = true;
     }
 
+    private void Awake()
+    {
+        BoxCollider box = GetComponent<BoxCollider>();
+        if (!box.isTrigger)
+        {
+            Debug.LogWarning("FallZone: the Box Collider was not a trigger, so it " +
+                "acted like an invisible floor. Fixed for this session. Tick " +
+                "'Is Trigger' on the collider to save the fix.", this);
+            box.isTrigger = true;
+        }
+    }
+
     private void OnTriggerEnter(Collider other)
     {
         PlayerFallHandler handler = other.GetComponentInParent<PlayerFallHandler>();
-        if (handler != null) handler.HandleFall();
+        if (handler == null) return;
+
+        Debug.Log("FallZone: " + other.name + " entered the fall zone.");
+        handler.HandleFall();
     }
 
-    // Draws a translucent red slab in the Scene view so you can see the zone.
     private void OnDrawGizmos()
     {
         BoxCollider box = GetComponent<BoxCollider>();
