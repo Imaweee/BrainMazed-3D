@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 6529380318011724724}
   - component: {fileID: 5481958449088680561}
   - component: {fileID: -6403298923302894514}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Tile_06
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -68,7 +68,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: bf91e57dd2cdcd4438336dcad9fe2650, type: 2}
+  - {fileID: 2100000, guid: c802027998c8a774cb5c63150ddb1cfa, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -125,5 +125,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bde695f2775ea5f43bddb12f36445460, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Tile
-  tileType: 0
-  neighbors: []
+  tileType: 2
+  neighbors:
+  - {fileID: 0}
+  - {fileID: 0}

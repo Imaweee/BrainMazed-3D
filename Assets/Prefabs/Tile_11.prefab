@@ -13,7 +13,8 @@ GameObject:
   - component: {fileID: 9118593605139048851}
   - component: {fileID: 7436891103780408607}
   - component: {fileID: -8950672859693255242}
-  m_Layer: 0
+  - component: {fileID: 4051452269553660526}
+  m_Layer: 6
   m_Name: Tile_11
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -126,4 +127,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Tile
   tileType: 0
-  neighbors: []
+  neighbors:
+  - {fileID: 0}
+  - {fileID: 0}
+--- !u!114 &4051452269553660526
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2906179784390359356}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9023186d7eef2cc4f9c26f8f074e816f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TileManager
+  tilesRoot: {fileID: 0}
+  tiles: []
+  maxLinkDistance: 2.3
+  maxHeightDifference: 0.6

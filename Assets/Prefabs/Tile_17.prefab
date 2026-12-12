@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 736375291380699228}
   - component: {fileID: 8072057643262193116}
   - component: {fileID: -7600417647192658164}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Tile_17
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -126,4 +126,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Tile
   tileType: 0
-  neighbors: []
+  neighbors:
+  - {fileID: 0}
+  - {fileID: 0}
