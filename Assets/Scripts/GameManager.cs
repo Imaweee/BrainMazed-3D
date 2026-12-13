@@ -58,4 +58,18 @@ public class GameManager : MonoBehaviour
         int secs = total % 60;
         return minutes.ToString("00") + ":" + secs.ToString("00");
     }
+
+    // Test helper: use the dots menu on this component while playing.
+    [ContextMenu("Debug: Finish Game Now")]
+    private void DebugFinish()
+    {
+        PlayerData player = FindFirstObjectByType<PlayerData>();
+        if (player == null)
+        {
+            Debug.LogError("GameManager: there is no Player Data in the scene.");
+            return;
+        }
+
+        FinishGame(player);
+    }
 }

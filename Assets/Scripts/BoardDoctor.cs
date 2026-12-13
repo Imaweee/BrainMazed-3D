@@ -380,14 +380,13 @@ public class BoardDoctor : MonoBehaviour
         }
     }
 
-    private void CheckHud()
+        private void CheckHud()
     {
         if (FindFirstObjectByType<Canvas>() == null)
             problems.Add("There is no Canvas in the scene.");
 
-        if (FindFirstObjectByType<StatsDisplay>() == null)
-            problems.Add("No Stats Display component found. Add it to the StatsText " +
-                "object (Phase 8, step 7).");
+        if (FindFirstObjectByType<UIManager>() == null)
+            problems.Add("No UI Manager component found. Add it to GameCanvas (Phase 13).");
     }
 
     private static string Format(Vector3 v)
