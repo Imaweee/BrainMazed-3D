@@ -8,13 +8,16 @@ public class TurnManager : MonoBehaviour
         Rolling,
         Moving,
         ResolvingTile,
-        AnsweringQuestion
+        AnsweringQuestion,
+        GameOver
     }
 
-    [Header("References (Question Manager is found automatically if left empty)")]
+    [Header("References (found automatically if left empty)")]
     [SerializeField] private DiceManager diceManager;
     [SerializeField] private PlayerTileTracker activePlayer;
     [SerializeField] private QuestionManager questionManager;
+    [SerializeField] private TileEventManager tileEventManager;
+    [SerializeField] private GameManager gameManager;
 
     [Header("State (read-only at runtime)")]
     [SerializeField] private TurnState state = TurnState.WaitingForRoll;
@@ -22,10 +25,25 @@ public class TurnManager : MonoBehaviour
     public TurnState State => state;
     public bool HasQuestionManager => questionManager != null;
 
+    // Whose turn it is. Phase 14 switches this between players.
+    public PlayerTileTracker ActivePlayer => activePlayer;
+
+    public PlayerData ActivePlayerData
+    {
+        get
+        {
+            return activePlayer != null ? activePlayer.GetComponent<PlayerData>() : null;
+        }
+    }
+
     private void Awake()
     {
         if (questionManager == null)
             questionManager = FindFirstObjectByType<QuestionManager>();
+        if (tileEventManager == null)
+            tileEventManager = FindFirstObjectByType<TileEventManager>();
+        if (gameManager == null)
+            gameManager = FindFirstObjectByType<GameManager>();
     }
 
     private void OnEnable()
@@ -52,12 +70,19 @@ public class TurnManager : MonoBehaviour
     {
         if (questionManager == null)
             Debug.LogError("TurnManager: there is no QuestionManager in the scene.", this);
+        if (tileEventManager == null)
+            Debug.LogError("TurnManager: there is no TileEventManager in the scene. " +
+                "Treasure, Trap and Mystery tiles will do nothing.", this);
+        if (gameManager == null)
+            Debug.LogError("TurnManager: there is no GameManager in the scene.", this);
 
         StartTurn();
     }
 
     private void StartTurn()
     {
+        if (state == TurnState.GameOver) return;
+
         state = TurnState.WaitingForRoll;
         diceManager.CanRoll = true;
     }
@@ -95,8 +120,46 @@ public class TurnManager : MonoBehaviour
                 AskQuestion(QuestionDifficulty.Challenge);
                 break;
 
+            case TileType.Treasure:
+            case TileType.Trap:
+            case TileType.Mystery:
+                ResolveSpecialTile(tile);
+                break;
+
+            case TileType.Finish:
+                FinishGame();
+                break;
+
             default:
-                // Phase 11 adds Treasure, Trap, Mystery and Finish.
+                StartTurn();
+                break;
+        }
+    }
+
+    private void ResolveSpecialTile(Tile tile)
+    {
+        if (tileEventManager == null)
+        {
+            StartTurn();
+            return;
+        }
+
+        tileEventManager.Resolve(tile, activePlayer, HandleTileEventFinished);
+    }
+
+    private void HandleTileEventFinished(TileEventOutcome outcome)
+    {
+        switch (outcome)
+        {
+            case TileEventOutcome.AskQuestion:
+                AskQuestion(QuestionDifficulty.Normal);
+                break;
+
+            case TileEventOutcome.ReachedFinish:
+                FinishGame();
+                break;
+
+            default:
                 StartTurn();
                 break;
         }
@@ -112,6 +175,19 @@ public class TurnManager : MonoBehaviour
 
         state = TurnState.AnsweringQuestion;
         questionManager.AskQuestion(difficulty);
+    }
+
+    private void FinishGame()
+    {
+        state = TurnState.GameOver;
+        diceManager.CanRoll = false;
+
+        PlayerData finisher = ActivePlayerData;
+        if (gameManager != null && finisher != null)
+            gameManager.FinishGame(finisher);
+        else
+            Debug.LogError("TurnManager: cannot finish the game. Check the " +
+                "GameManager and the player's Player Data.", this);
     }
 
     private void HandleQuestionClosed()

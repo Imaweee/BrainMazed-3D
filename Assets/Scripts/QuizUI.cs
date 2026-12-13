@@ -12,6 +12,7 @@ public class QuizUI : MonoBehaviour
     [SerializeField] private TMP_Text categoryText;
     [SerializeField] private TMP_Text questionText;
     [SerializeField] private TMP_Text feedbackText;
+    [SerializeField] private TMP_Text pointsText;
 
     [Header("Buttons")]
     [SerializeField] private Button[] answerButtons = new Button[4];
@@ -44,6 +45,10 @@ public class QuizUI : MonoBehaviour
             Debug.LogError("QuizUI: " + problem, this);
             return;
         }
+
+        if (pointsText == null)
+            Debug.LogWarning("QuizUI: no PointsText found (QuizPanel > QuestionBox > " +
+                "PointsText). Points will not be shown in the quiz panel.", this);
 
         answerLabels = new TMP_Text[4];
         for (int i = 0; i < 4; i++)
@@ -84,6 +89,8 @@ public class QuizUI : MonoBehaviour
         feedbackText.text = "";
         continueButton.gameObject.SetActive(false);
 
+        if (pointsText != null) pointsText.gameObject.SetActive(false);
+
         for (int i = 0; i < 4; i++)
         {
             answerLabels[i].text = answers[i];
@@ -110,6 +117,17 @@ public class QuizUI : MonoBehaviour
         feedbackText.color = correct ? correctColor : wrongColor;
 
         continueButton.gameObject.SetActive(true);
+    }
+
+    // Called by the ScoreManager right after the answer is scored.
+    public void ShowPoints(int points, int streak)
+    {
+        if (!isReady || pointsText == null) return;
+
+        pointsText.text = "+" + points + (points == 1 ? " point" : " points") +
+            "\nStreak: " + streak;
+        pointsText.color = points > 0 ? correctColor : wrongColor;
+        pointsText.gameObject.SetActive(true);
     }
 
     public void Hide()
@@ -155,6 +173,7 @@ public class QuizUI : MonoBehaviour
         if (categoryText == null) categoryText = FindText(box, "CategoryText");
         if (questionText == null) questionText = FindText(box, "QuestionText");
         if (feedbackText == null) feedbackText = FindText(box, "FeedbackText");
+        if (pointsText == null) pointsText = FindText(box, "PointsText");
         if (continueButton == null) continueButton = FindButton(box, "ContinueButton");
 
         if (answerButtons == null || answerButtons.Length != 4)

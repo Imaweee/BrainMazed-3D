@@ -44,6 +44,9 @@ public class StatsDisplay : MonoBehaviour
         statsText.text = playerData.PlayerName +
             "   Score: " + playerData.Score +
             "   Streak: " + playerData.CurrentStreak +
-            "   Falls: " + playerData.TotalFalls;
+            "\nCorrect: " + playerData.TotalCorrect +
+            "   Wrong: " + playerData.TotalWrong +
+            "   Falls: " + playerData.TotalFalls +
+            "   Best streak: " + playerData.HighestStreak;
     }
 }
