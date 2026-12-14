@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Collections.Generic;
+using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -20,6 +22,7 @@ public class GameResults : MonoBehaviour
     private TMP_Text fallsText;
     private TMP_Text streakText;
     private TMP_Text timeText;
+    private TMP_Text leaderboardText;
 
     private void Awake()
     {
@@ -45,6 +48,7 @@ public class GameResults : MonoBehaviour
         fallsText = FindText("ResultFallsText");
         streakText = FindText("ResultStreakText");
         timeText = FindText("ResultTimeText");
+        leaderboardText = FindText("ResultLeaderboardText");
 
         resultsPanel.SetActive(false);
     }
@@ -73,22 +77,53 @@ public class GameResults : MonoBehaviour
         MessageDisplay message = FindFirstObjectByType<MessageDisplay>();
         if (message != null) message.Clear();
 
-        bool singlePlayer = GameSettings.PlayerCount <= 1;
+        List<PlayerData> ranking =
+            new List<PlayerData>(FindObjectsByType<PlayerData>(FindObjectsSortMode.None));
 
-        SetText(winnerText, singlePlayer
-            ? "Congratulations, " + finisher.PlayerName + "!"
-            : finisher.PlayerName + " wins!");
-        SetText(scoreText, "Final score: " + finisher.Score);
-        SetText(correctText, "Correct answers: " + finisher.TotalCorrect);
-        SetText(wrongText, "Wrong answers: " + finisher.TotalWrong);
-        SetText(fallsText, "Falls: " + finisher.TotalFalls);
-        SetText(streakText, "Highest streak: " + finisher.HighestStreak);
+        ranking.Sort((a, b) =>
+        {
+            int byScore = b.Score.CompareTo(a.Score);
+            if (byScore != 0) return byScore;
+            if (a == finisher) return -1;
+            if (b == finisher) return 1;
+            return string.CompareOrdinal(a.PlayerName, b.PlayerName);
+        });
+
+        PlayerData winner = ranking[0];
+        bool multiplayer = ranking.Count > 1;
+
+        SetText(winnerText, multiplayer
+            ? Colored(winner) + " wins!"
+            : "Congratulations, " + winner.PlayerName + "!");
+        SetText(scoreText, "Final score: " + winner.Score);
+        SetText(correctText, "Correct answers: " + winner.TotalCorrect);
+        SetText(wrongText, "Wrong answers: " + winner.TotalWrong);
+        SetText(fallsText, "Falls: " + winner.TotalFalls);
+        SetText(streakText, "Highest streak: " + winner.HighestStreak);
         SetText(timeText, "Completion time: " + GameManager.FormatTime(gameManager.ElapsedTime));
+
+        if (leaderboardText != null)
+        {
+            leaderboardText.gameObject.SetActive(multiplayer);
+
+            StringBuilder builder = new StringBuilder();
+            for (int i = 0; i < ranking.Count; i++)
+            {
+                PlayerData p = ranking[i];
+                if (i > 0) builder.Append('\n');
+
+                builder.Append(i + 1).Append(". ").Append(Colored(p))
+                    .Append("   ").Append(p.Score).Append(" pts   ")
+                    .Append(p.TotalCorrect).Append(" correct   ")
+                    .Append(p.TotalWrong).Append(" wrong   ")
+                    .Append(p.TotalFalls).Append(" falls");
+            }
+
+            leaderboardText.text = builder.ToString();
+        }
 
         resultsPanel.SetActive(true);
     }
-
-    // ---- Button events (connected in the Inspector) ----
 
     public void PlayAgain()
     {
@@ -100,6 +135,12 @@ public class GameResults : MonoBehaviour
     {
         Time.timeScale = 1f;
         SceneManager.LoadScene(mainMenuSceneName);
+    }
+
+    private static string Colored(PlayerData player)
+    {
+        return "<color=#" + ColorUtility.ToHtmlStringRGB(player.PlayerColor) + ">" +
+            player.PlayerName + "</color>";
     }
 
     private static void SetText(TMP_Text text, string value)

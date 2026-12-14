@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text;
 using TMPro;
 using UnityEngine;
 
@@ -17,6 +18,13 @@ public class UIManager : MonoBehaviour
     private TMP_Text timerText;
     private TMP_Text turnText;
     private TMP_Text hintText;
+    private TMP_Text leaderboardText;
+    private GameObject leaderboardPanel;
+
+    private readonly List<PlayerData> players = new List<PlayerData>();
+    private readonly StringBuilder builder = new StringBuilder();
+    private float leaderboardTimer;
+    private bool multiplayer;
 
     private void Awake()
     {
@@ -32,8 +40,19 @@ public class UIManager : MonoBehaviour
         timerText = FindText("TimerText");
         turnText = FindText("TurnText");
         hintText = FindText("HintText");
+        leaderboardText = FindText("LeaderboardText");
+
+        if (leaderboardText != null) leaderboardPanel = leaderboardText.transform.parent.gameObject;
 
         ReportMissingTexts();
+    }
+
+    private void Start()
+    {
+        players.AddRange(FindObjectsByType<PlayerData>(FindObjectsSortMode.None));
+        multiplayer = players.Count > 1;
+
+        if (leaderboardPanel != null) leaderboardPanel.SetActive(multiplayer);
     }
 
     private void Update()
@@ -45,17 +64,59 @@ public class UIManager : MonoBehaviour
         TurnManager.TurnState state = turnManager.State;
 
         string playerName = data != null ? data.PlayerName : "-";
+        Color color = data != null ? data.PlayerColor : Color.white;
+        string hex = ColorUtility.ToHtmlStringRGB(color);
 
         SetText(playerNameText, playerName);
+        if (playerNameText != null && playerNameText.color != color) playerNameText.color = color;
+
         SetText(scoreText, "Score: " + (data != null ? data.Score : 0));
         SetText(streakText, "Streak: " + (data != null ? data.CurrentStreak : 0));
-        SetText(turnText, "Turn: " + playerName);
+        SetText(turnText, "Round " + turnManager.Round + "  -  <color=#" + hex + ">" +
+            playerName + "</color>");
         SetText(hintText, GetHint(state));
         SetText(diceText, GetDiceText());
         SetText(movesText, GetMovesText(tracker, state));
         SetText(timerText, "Time: " + (gameManager != null
             ? GameManager.FormatTime(gameManager.ElapsedTime)
             : "00:00"));
+
+        leaderboardTimer -= Time.unscaledDeltaTime;
+        if (leaderboardTimer <= 0f)
+        {
+            leaderboardTimer = 0.25f;
+            RefreshLeaderboard();
+        }
+    }
+
+    private void RefreshLeaderboard()
+    {
+        if (!multiplayer || leaderboardText == null) return;
+
+        List<PlayerData> ranking = new List<PlayerData>(players);
+        ranking.Sort((a, b) =>
+        {
+            int byScore = b.Score.CompareTo(a.Score);
+            return byScore != 0 ? byScore : string.CompareOrdinal(a.PlayerName, b.PlayerName);
+        });
+
+        builder.Clear();
+        builder.Append("<b>LEADERBOARD</b>");
+
+        for (int i = 0; i < ranking.Count; i++)
+        {
+            PlayerData player = ranking[i];
+            builder.Append('\n')
+                .Append(i + 1)
+                .Append(". <color=#")
+                .Append(ColorUtility.ToHtmlStringRGB(player.PlayerColor))
+                .Append('>')
+                .Append(player.PlayerName)
+                .Append("</color>   ")
+                .Append(player.Score);
+        }
+
+        SetText(leaderboardText, builder.ToString());
     }
 
     private string GetDiceText()
@@ -118,10 +179,11 @@ public class UIManager : MonoBehaviour
         if (timerText == null) missing.Add("TimerText");
         if (turnText == null) missing.Add("TurnText");
         if (hintText == null) missing.Add("HintText");
+        if (leaderboardText == null) missing.Add("LeaderboardText");
 
         if (missing.Count > 0)
             Debug.LogWarning("UIManager: could not find these HUD texts: " +
-                string.Join(", ", missing) + ". Their names must match exactly " +
-                "and they must be inside GameCanvas.", this);
+                string.Join(", ", missing) + ". Names must match exactly and the " +
+                "texts must be inside GameCanvas.", this);
     }
 }

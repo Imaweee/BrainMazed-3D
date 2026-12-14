@@ -8,6 +8,7 @@ public class PlayerData : MonoBehaviour
 
     [Header("Identity")]
     [SerializeField] private string playerName = "Player 1";
+    [SerializeField] private Color playerColor = Color.white;
 
     [Header("Statistics (read-only at runtime)")]
     [SerializeField] private int score;
@@ -20,6 +21,7 @@ public class PlayerData : MonoBehaviour
     public event System.Action OnStatsChanged;
 
     public string PlayerName => playerName;
+    public Color PlayerColor => playerColor;
     public int Score => score;
     public int CurrentStreak => currentStreak;
     public int HighestStreak => highestStreak;
@@ -27,7 +29,13 @@ public class PlayerData : MonoBehaviour
     public int TotalWrong => totalWrong;
     public int TotalFalls => totalFalls;
 
-    // Correct answer: +1 if the streak is 0, otherwise +2. Returns the points.
+    public void SetIdentity(string newName, Color newColor)
+    {
+        playerName = newName;
+        playerColor = newColor;
+        NotifyChanged();
+    }
+
     public int RegisterCorrectAnswer()
     {
         int points = currentStreak == 0 ? FirstCorrectPoints : StreakCorrectPoints;
@@ -41,7 +49,6 @@ public class PlayerData : MonoBehaviour
         return points;
     }
 
-    // Wrong answer: 0 points, the streak resets.
     public void RegisterWrongAnswer()
     {
         currentStreak = 0;
@@ -49,7 +56,6 @@ public class PlayerData : MonoBehaviour
         NotifyChanged();
     }
 
-    // Falling: -1 point, the streak resets, and the fall is counted.
     public void ApplyFallPenalty()
     {
         score -= FallPenalty;
@@ -58,15 +64,12 @@ public class PlayerData : MonoBehaviour
         NotifyChanged();
     }
 
-    // Bonus or penalty from tiles. Positive adds points, negative removes them.
-    // The streak is not changed.
     public void AddPoints(int points)
     {
         score += points;
         NotifyChanged();
     }
 
-    // Test helpers: use the dots menu on this component while playing.
     [ContextMenu("Debug: Set Streak To 3")]
     private void DebugSetStreak()
     {

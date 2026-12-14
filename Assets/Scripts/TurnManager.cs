@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class TurnManager : MonoBehaviour
@@ -14,19 +15,34 @@ public class TurnManager : MonoBehaviour
 
     [Header("References (found automatically if left empty)")]
     [SerializeField] private DiceManager diceManager;
-    [SerializeField] private PlayerTileTracker activePlayer;
     [SerializeField] private QuestionManager questionManager;
     [SerializeField] private TileEventManager tileEventManager;
     [SerializeField] private GameManager gameManager;
 
     [Header("State (read-only at runtime)")]
     [SerializeField] private TurnState state = TurnState.WaitingForRoll;
+    [SerializeField] private int activeIndex;
+    [SerializeField] private int turnNumber;
+
+    private readonly List<PlayerTileTracker> players = new List<PlayerTileTracker>();
+    private PlayerTileTracker activePlayer;
+
+    public event System.Action<PlayerTileTracker> OnActivePlayerChanged;
 
     public TurnState State => state;
     public bool HasQuestionManager => questionManager != null;
-
-    // Whose turn it is. Phase 14 switches this between players.
     public PlayerTileTracker ActivePlayer => activePlayer;
+    public IReadOnlyList<PlayerTileTracker> Players => players;
+    public int TurnNumber => turnNumber;
+
+    public int Round
+    {
+        get
+        {
+            if (players.Count == 0) return 1;
+            return (Mathf.Max(turnNumber, 1) - 1) / players.Count + 1;
+        }
+    }
 
     public PlayerData ActivePlayerData
     {
@@ -38,19 +54,35 @@ public class TurnManager : MonoBehaviour
 
     private void Awake()
     {
-        if (questionManager == null)
-            questionManager = FindFirstObjectByType<QuestionManager>();
-        if (tileEventManager == null)
-            tileEventManager = FindFirstObjectByType<TileEventManager>();
-        if (gameManager == null)
-            gameManager = FindFirstObjectByType<GameManager>();
+        if (diceManager == null) diceManager = FindFirstObjectByType<DiceManager>();
+        if (questionManager == null) questionManager = FindFirstObjectByType<QuestionManager>();
+        if (tileEventManager == null) tileEventManager = FindFirstObjectByType<TileEventManager>();
+        if (gameManager == null) gameManager = FindFirstObjectByType<GameManager>();
+
+        MultiplayerManager multiplayer = FindFirstObjectByType<MultiplayerManager>();
+        if (multiplayer != null) players.AddRange(multiplayer.Players);
+
+        if (players.Count == 0)
+        {
+            PlayerTileTracker[] found =
+                FindObjectsByType<PlayerTileTracker>(FindObjectsSortMode.None);
+            System.Array.Sort(found, (a, b) => string.CompareOrdinal(a.name, b.name));
+            players.AddRange(found);
+        }
+
+        if (players.Count > 0) activePlayer = players[0];
     }
 
     private void OnEnable()
     {
-        diceManager.OnRollStarted += HandleRollStarted;
-        diceManager.OnDiceRolled += HandleDiceRolled;
-        activePlayer.OnMovementFinished += HandleMovementFinished;
+        if (diceManager != null)
+        {
+            diceManager.OnRollStarted += HandleRollStarted;
+            diceManager.OnDiceRolled += HandleDiceRolled;
+        }
+
+        foreach (PlayerTileTracker player in players)
+            player.OnMovementFinished += HandleMovementFinished;
 
         if (questionManager != null)
             questionManager.OnQuestionClosed += HandleQuestionClosed;
@@ -58,9 +90,16 @@ public class TurnManager : MonoBehaviour
 
     private void OnDisable()
     {
-        diceManager.OnRollStarted -= HandleRollStarted;
-        diceManager.OnDiceRolled -= HandleDiceRolled;
-        activePlayer.OnMovementFinished -= HandleMovementFinished;
+        if (diceManager != null)
+        {
+            diceManager.OnRollStarted -= HandleRollStarted;
+            diceManager.OnDiceRolled -= HandleDiceRolled;
+        }
+
+        foreach (PlayerTileTracker player in players)
+        {
+            if (player != null) player.OnMovementFinished -= HandleMovementFinished;
+        }
 
         if (questionManager != null)
             questionManager.OnQuestionClosed -= HandleQuestionClosed;
@@ -68,23 +107,44 @@ public class TurnManager : MonoBehaviour
 
     private void Start()
     {
+        if (diceManager == null)
+            Debug.LogError("TurnManager: there is no DiceManager in the scene.", this);
         if (questionManager == null)
             Debug.LogError("TurnManager: there is no QuestionManager in the scene.", this);
         if (tileEventManager == null)
-            Debug.LogError("TurnManager: there is no TileEventManager in the scene. " +
-                "Treasure, Trap and Mystery tiles will do nothing.", this);
+            Debug.LogError("TurnManager: there is no TileEventManager in the scene.", this);
         if (gameManager == null)
             Debug.LogError("TurnManager: there is no GameManager in the scene.", this);
 
-        StartTurn();
+        if (players.Count == 0)
+        {
+            Debug.LogError("TurnManager: there are no players. Check the " +
+                "MultiplayerManager and the Console.", this);
+            return;
+        }
+
+        BeginTurn();
     }
 
-    private void StartTurn()
+    private void BeginTurn()
     {
         if (state == TurnState.GameOver) return;
 
+        turnNumber++;
         state = TurnState.WaitingForRoll;
         diceManager.CanRoll = true;
+
+        Debug.Log("TurnManager: round " + Round + ", " + activePlayer.name + "'s turn.");
+        OnActivePlayerChanged?.Invoke(activePlayer);
+    }
+
+    private void EndTurn()
+    {
+        if (state == TurnState.GameOver || players.Count == 0) return;
+
+        activeIndex = (activeIndex + 1) % players.Count;
+        activePlayer = players[activeIndex];
+        BeginTurn();
     }
 
     private void HandleRollStarted()
@@ -102,12 +162,11 @@ public class TurnManager : MonoBehaviour
     private void HandleMovementFinished(Tile finalTile)
     {
         state = TurnState.ResolvingTile;
-        Debug.Log("TurnManager: stopped on " + finalTile.name +
-            " - its Tile Type is " + finalTile.Type + ".");
+        Debug.Log("TurnManager: " + activePlayer.name + " stopped on " + finalTile.name +
+            " (" + finalTile.Type + ").");
         ResolveTile(finalTile);
     }
 
-    // Runs only after movement has finished and the player stopped on a tile.
     private void ResolveTile(Tile tile)
     {
         switch (tile.Type)
@@ -131,7 +190,7 @@ public class TurnManager : MonoBehaviour
                 break;
 
             default:
-                StartTurn();
+                EndTurn();
                 break;
         }
     }
@@ -140,7 +199,7 @@ public class TurnManager : MonoBehaviour
     {
         if (tileEventManager == null)
         {
-            StartTurn();
+            EndTurn();
             return;
         }
 
@@ -160,7 +219,7 @@ public class TurnManager : MonoBehaviour
                 break;
 
             default:
-                StartTurn();
+                EndTurn();
                 break;
         }
     }
@@ -169,7 +228,7 @@ public class TurnManager : MonoBehaviour
     {
         if (questionManager == null)
         {
-            StartTurn();
+            EndTurn();
             return;
         }
 
@@ -192,8 +251,7 @@ public class TurnManager : MonoBehaviour
 
     private void HandleQuestionClosed()
     {
-        // Ignore questions that were not started by the turn (test keys).
         if (state != TurnState.AnsweringQuestion) return;
-        StartTurn();
+        EndTurn();
     }
 }

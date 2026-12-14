@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class PlayerTileTracker : MonoBehaviour
 {
-    [Header("References")]
+    [Header("References (found automatically if left empty)")]
     [SerializeField] private PlayerMovement movement;
 
     [Header("Tile Detection")]
@@ -17,12 +17,13 @@ public class PlayerTileTracker : MonoBehaviour
     [SerializeField] private int remainingMoves;
     [SerializeField] private int tilesMoved;
     [SerializeField] private bool isMoving;
+    [SerializeField] private int slot = -1;
 
     private readonly List<Tile> path = new List<Tile>();
     private Tile finishedTile;
 
     public event System.Action<Tile> OnTileEntered;
-    public event System.Action<int, int> OnMovesChanged;   // remaining, allowance
+    public event System.Action<int, int> OnMovesChanged;
     public event System.Action<Tile> OnMovementFinished;
 
     public Tile CurrentTile => currentTile;
@@ -30,6 +31,11 @@ public class PlayerTileTracker : MonoBehaviour
     public int RemainingMoves => remainingMoves;
     public int TilesMoved => tilesMoved;
     public bool IsMoving => isMoving;
+
+    private void Awake()
+    {
+        if (movement == null) movement = GetComponent<PlayerMovement>();
+    }
 
     private void Start()
     {
@@ -44,6 +50,16 @@ public class PlayerTileTracker : MonoBehaviour
         HandleTileChange(detected);
     }
 
+    public void SetSlot(int newSlot)
+    {
+        slot = newSlot;
+    }
+
+    public Vector3 GetStandPosition(Tile tile)
+    {
+        return tile.GetStandPoint(slot);
+    }
+
     public void BeginMovement(int allowance)
     {
         if (isMoving) return;
@@ -53,7 +69,7 @@ public class PlayerTileTracker : MonoBehaviour
 
         if (currentTile == null)
         {
-            Debug.LogError("PlayerTileTracker: the player is not standing on a tile.");
+            Debug.LogError("PlayerTileTracker: " + name + " is not standing on a tile.");
             return;
         }
 
@@ -84,14 +100,12 @@ public class PlayerTileTracker : MonoBehaviour
 
     private void HandleTileChange(Tile newTile)
     {
-        // Not in a movement phase: just keep the current tile up to date.
         if (!isMoving)
         {
             currentTile = newTile;
             return;
         }
 
-        // Stepping back onto the previous tile refunds one move.
         if (path.Count >= 2 && newTile == path[path.Count - 2])
         {
             path.RemoveAt(path.Count - 1);
@@ -102,7 +116,6 @@ public class PlayerTileTracker : MonoBehaviour
             return;
         }
 
-        // Valid forward step: a connected neighbor, with allowance left.
         if (currentTile != null && currentTile.IsNeighbor(newTile) && remainingMoves > 0)
         {
             path.Add(newTile);
@@ -119,10 +132,9 @@ public class PlayerTileTracker : MonoBehaviour
             return;
         }
 
-        // Anything else is illegal (skipped tile or disconnected path).
         Debug.LogWarning("PlayerTileTracker: illegal move to " + newTile.name +
             ". Returning to " + currentTile.name + ".");
-        movement.TeleportTo(currentTile.StandPoint + Vector3.up * 0.05f);
+        movement.TeleportTo(GetStandPosition(currentTile) + Vector3.up * 0.05f);
     }
 
     private void FinishMovement()
@@ -130,11 +142,10 @@ public class PlayerTileTracker : MonoBehaviour
         isMoving = false;
         finishedTile = currentTile;
 
-        // Lock input immediately so the player cannot exceed the roll.
         movement.CanMove = false;
 
         movement.GlideFinished += HandleGlideFinished;
-        movement.GlideTo(finishedTile.StandPoint);
+        movement.GlideTo(GetStandPosition(finishedTile));
     }
 
     private void HandleGlideFinished()

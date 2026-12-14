@@ -24,8 +24,23 @@ public class Tile : MonoBehaviour
     public TileType Type => tileType;
     public IReadOnlyList<Tile> Neighbors => neighbors;
 
-    // Center of the top surface, correct for any scale or rotation (ramps).
     public Vector3 StandPoint => transform.TransformPoint(Vector3.up * 0.5f);
+
+    // slot -1 = tile center, 0 to 3 = the four corners (multiplayer).
+    public Vector3 GetStandPoint(int slot)
+    {
+        Vector3 local = Vector3.up * 0.5f;
+
+        switch (slot)
+        {
+            case 0: local += new Vector3(-0.2f, 0f, -0.2f); break;
+            case 1: local += new Vector3(0.2f, 0f, -0.2f); break;
+            case 2: local += new Vector3(-0.2f, 0f, 0.2f); break;
+            case 3: local += new Vector3(0.2f, 0f, 0.2f); break;
+        }
+
+        return transform.TransformPoint(local);
+    }
 
     public bool IsNeighbor(Tile other)
     {

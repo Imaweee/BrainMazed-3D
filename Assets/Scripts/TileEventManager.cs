@@ -166,7 +166,9 @@ public class TileEventManager : MonoBehaviour
         int targetIndex = Mathf.Clamp(number - 1 + steps, 0, tiles.Count - 1);
         Tile target = tiles[targetIndex];
 
-        movement.TeleportTo(target.StandPoint + Vector3.up * 0.05f);
+        PlayerTileTracker tracker = movement.GetComponent<PlayerTileTracker>();
+        Vector3 point = tracker != null ? tracker.GetStandPosition(target) : target.StandPoint;
+        movement.TeleportTo(point + Vector3.up * 0.05f);
         return target;
     }
 
