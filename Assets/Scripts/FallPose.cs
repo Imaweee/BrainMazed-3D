@@ -19,14 +19,24 @@ public class FallPose : MonoBehaviour
 
     private void Awake()
     {
-        armL = FindByName("ArmL_Pivot");
-        armR = FindByName("ArmR_Pivot");
-        legL = FindByName("LegL_Pivot");
-        legR = FindByName("LegR_Pivot");
+        Transform[] all = GetComponentsInChildren<Transform>(true);
+
+        armL = FindLimb(all, "arm", true);
+        armR = FindLimb(all, "arm", false);
+        legL = FindLimb(all, "leg", true);
+        legR = FindLimb(all, "leg", false);
 
         if (armL == null || armR == null || legL == null || legR == null)
-            Debug.LogWarning("FallPose: could not find all of ArmL_Pivot, ArmR_Pivot, " +
-                "LegL_Pivot, LegR_Pivot under " + name + ".", this);
+        {
+            string names = "";
+            foreach (Transform t in all)
+            {
+                if (t != transform) names += t.name + ", ";
+            }
+
+            Debug.LogWarning("FallPose: could not find all four limbs under " + name +
+                ". Children found: " + names, this);
+        }
     }
 
     public void SetFalling(bool value)
@@ -60,13 +70,35 @@ public class FallPose : MonoBehaviour
         if (legR != null) legR.localRotation = Quaternion.identity;
     }
 
-    private Transform FindByName(string objectName)
+    // Matches names like ArmL_Pivot, ArmL, Arm_Left, LeftArm, Right Leg.
+    // A name containing "pivot" wins over a plain mesh name.
+    private Transform FindLimb(Transform[] all, string limb, bool left)
     {
-        foreach (Transform child in GetComponentsInChildren<Transform>(true))
+        Transform best = null;
+        int bestScore = 0;
+
+        foreach (Transform t in all)
         {
-            if (child.name == objectName) return child;
+            if (t == transform) continue;
+
+            string n = t.name.ToLowerInvariant();
+            if (!n.Contains(limb)) continue;
+
+            string rest = n.Replace(limb, "");
+            bool isLeft = rest.Contains("left") || rest.StartsWith("l") || rest.Contains("_l");
+            bool isRight = rest.Contains("right") || rest.StartsWith("r") || rest.Contains("_r");
+
+            if (left && (!isLeft || isRight)) continue;
+            if (!left && (!isRight || isLeft)) continue;
+
+            int score = n.Contains("pivot") ? 2 : 1;
+            if (score > bestScore)
+            {
+                best = t;
+                bestScore = score;
+            }
         }
 
-        return null;
+        return best;
     }
 }

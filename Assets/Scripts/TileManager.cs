@@ -58,24 +58,13 @@ public class TileManager : MonoBehaviour
         }
 
         int actual = tilesRoot.GetComponentsInChildren<Tile>(true).Length;
-        if (tiles.Count != actual)
-        {
-            Debug.LogWarning("TileManager: the saved tile list had " + tiles.Count +
-                " entries but there are " + actual + " tiles. The list was rebuilt " +
-                "for this session. To save it: stop the game, use the dots menu on " +
-                "this component > 'Collect And Link', then save the scene.", this);
-            FillTileList();
-        }
+        if (tiles.Count != actual) FillTileList();
     }
 
     private void EnsureLinks()
     {
         if (!HasMissingLinks()) return;
 
-        Debug.LogWarning("TileManager: the saved tile links were missing or out of " +
-            "date. They were rebuilt for this session. To save them: stop the game, " +
-            "use the dots menu on this component > 'Collect And Link', then save " +
-            "the scene.", this);
         LinkNeighbors();
     }
 
