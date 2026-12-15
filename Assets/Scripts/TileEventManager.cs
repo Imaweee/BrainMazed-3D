@@ -33,7 +33,9 @@ public class TileEventManager : MonoBehaviour
     [Header("State (read-only at runtime)")]
     [SerializeField] private bool isResolving;
 
-    public bool IsResolving => isResolving;
+       public bool IsResolving => isResolving;
+
+    public event System.Action<TileType, Tile> OnTileEventStarted;
 
     private void Awake()
     {
@@ -131,8 +133,9 @@ public class TileEventManager : MonoBehaviour
                     }
                     break;
             }
+                        Debug.Log("TileEventManager: " + type + " event. " + message.Replace("\n", " "));
+            OnTileEventStarted?.Invoke(type, tile);
 
-            Debug.Log("TileEventManager: " + type + " event. " + message.Replace("\n", " "));
 
             if (messageDisplay != null) messageDisplay.Show(message, 0f);
             yield return new WaitForSeconds(messageSeconds);

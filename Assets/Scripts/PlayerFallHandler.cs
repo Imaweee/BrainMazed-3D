@@ -12,11 +12,15 @@ public class PlayerFallHandler : MonoBehaviour
     [SerializeField] private float respawnDelay = 0.6f;
     [SerializeField] private float respawnHeightOffset = 0.05f;
 
-    [Header("Backup detection")]
+    [Header("Detection")]
     [SerializeField] private float fallYLimit = -6f;
+    [SerializeField] private float airborneSpeed = -2.5f;
 
     [Header("State (read-only at runtime)")]
     [SerializeField] private bool isRespawning;
+
+    private Rigidbody body;
+    private FallPose pose;
 
     public bool IsRespawning => isRespawning;
 
@@ -29,6 +33,11 @@ public class PlayerFallHandler : MonoBehaviour
         if (tileTracker == null) tileTracker = GetComponent<PlayerTileTracker>();
         if (movement == null) movement = GetComponent<PlayerMovement>();
 
+        body = GetComponent<Rigidbody>();
+
+        pose = GetComponent<FallPose>();
+        if (pose == null) pose = gameObject.AddComponent<FallPose>();
+
         if (playerData == null || tileTracker == null || movement == null)
         {
             Debug.LogError("PlayerFallHandler: Player Data, Player Tile Tracker and " +
@@ -38,8 +47,15 @@ public class PlayerFallHandler : MonoBehaviour
 
     private void Update()
     {
-        // Backup: if the player passes the fall zone, still count the fall.
-        if (!isRespawning && transform.position.y < fallYLimit)
+        if (isRespawning) return;
+
+        bool dropping = body != null && body.linearVelocity.y < airborneSpeed;
+        if (pose != null && pose.IsFalling != dropping)
+        {
+            pose.SetFalling(dropping);
+        }
+
+        if (transform.position.y < fallYLimit)
         {
             Debug.LogWarning("PlayerFallHandler: backup fall detection was used. " +
                 "Check the FallZone.", this);
@@ -49,7 +65,6 @@ public class PlayerFallHandler : MonoBehaviour
 
     public void HandleFall()
     {
-        // Ignore repeat triggers while a fall is already being handled.
         if (isRespawning) return;
         if (playerData == null || tileTracker == null || movement == null) return;
 
@@ -60,27 +75,26 @@ public class PlayerFallHandler : MonoBehaviour
     {
         isRespawning = true;
 
-        // One penalty per fall: -1 point, streak reset, fall counted.
         playerData.ApplyFallPenalty();
         movement.CanMove = false;
+        if (pose != null) pose.SetFalling(true);
         OnFell?.Invoke();
         Debug.Log(playerData.PlayerName + " fell. Penalty applied.");
 
         yield return new WaitForSeconds(respawnDelay);
 
-        // The tracker keeps the last tile the player stood on: our safe tile.
         Tile safeTile = tileTracker.CurrentTile;
         if (safeTile != null)
         {
-            movement.TeleportTo(
-                safeTile.StandPoint + Vector3.up * respawnHeightOffset);
+            Vector3 respawnPos = tileTracker.GetStandPosition(safeTile) + Vector3.up * respawnHeightOffset;
+            movement.TeleportTo(respawnPos);
         }
         else
         {
             Debug.LogError("PlayerFallHandler: no safe tile known to respawn on.");
         }
 
-        // Give control back only if the movement phase is still running.
+        if (pose != null) pose.SetFalling(false);
         movement.CanMove = tileTracker.IsMoving;
 
         isRespawning = false;
