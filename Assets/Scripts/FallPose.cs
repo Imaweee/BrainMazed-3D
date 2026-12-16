@@ -62,7 +62,7 @@ public class FallPose : MonoBehaviour
         if (legR != null) legR.localRotation = Quaternion.Euler(-wave * legSwing, 0f, 0f);
     }
 
-    private void ResetPose()
+    public void ResetPose()
     {
         if (armL != null) armL.localRotation = Quaternion.identity;
         if (armR != null) armR.localRotation = Quaternion.identity;

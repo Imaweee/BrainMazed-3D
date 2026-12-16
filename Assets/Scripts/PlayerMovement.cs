@@ -19,17 +19,23 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float glideStopDistance = 0.05f;
     [SerializeField] private float glideTimeout = 2f;
 
+    [Header("Idle pose")]
+    [SerializeField] private bool freezeWhenIdle = true;
+    [SerializeField] private float idleFreezeDelay = 0.2f;
+
     [Header("State")]
     [SerializeField] private bool canMove = true;
-    [SerializeField] private Vector2 currentInput;   // live debug view
+    [SerializeField] private Vector2 currentInput;
 
     private static readonly int SpeedHash = Animator.StringToHash("Speed");
 
     private Rigidbody rb;
+    private FallPose fallPose;
     private Vector2 moveInput;
     private bool isGliding;
     private Vector3 glideTarget;
     private float glideTimer;
+    private float idleTimer;
 
     public event System.Action GlideFinished;
 
@@ -45,6 +51,9 @@ public class PlayerMovement : MonoBehaviour
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
+
+        if (animator == null) animator = GetComponentInChildren<Animator>();
+        if (model == null && animator != null) model = animator.transform;
     }
 
     private void OnEnable()
@@ -129,7 +138,6 @@ public class PlayerMovement : MonoBehaviour
         if (moveAction != null)
             value = moveAction.action.ReadValue<Vector2>();
 
-        // Backup: read WASD and the arrow keys directly.
         if (value == Vector2.zero && Keyboard.current != null)
         {
             Keyboard keyboard = Keyboard.current;
@@ -177,6 +185,46 @@ public class PlayerMovement : MonoBehaviour
     private void UpdateAnimator(float speed)
     {
         if (animator == null) return;
-        animator.SetFloat(SpeedHash, speed, 0.1f, Time.deltaTime);
+
+        if (!freezeWhenIdle)
+        {
+            animator.SetFloat(SpeedHash, speed, 0.1f, Time.deltaTime);
+            return;
+        }
+
+        if (speed > 0.1f)
+        {
+            idleTimer = 0f;
+            if (!animator.enabled) animator.enabled = true;
+            animator.SetFloat(SpeedHash, speed, 0.1f, Time.deltaTime);
+            return;
+        }
+
+        if (!animator.enabled) return;
+
+        animator.SetFloat(SpeedHash, 0f);
+        idleTimer += Time.deltaTime;
+
+        if (idleTimer >= idleFreezeDelay) FreezePose();
+    }
+
+    // Stops all animation and puts the limbs and body in the rest pose.
+    private void FreezePose()
+    {
+        if (fallPose == null) fallPose = GetComponent<FallPose>();
+
+        if (fallPose != null)
+        {
+            fallPose.ResetPose();
+        }
+        else
+        {
+            animator.Rebind();
+            animator.Update(0f);
+        }
+
+        animator.enabled = false;
+
+        if (model != null) model.localPosition = Vector3.zero;
     }
 }
